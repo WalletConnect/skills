@@ -66,7 +66,7 @@ ls ~/.claude/commands/
 | `license-compliance` | Scan project dependencies for license compliance across 9 ecosystems. Supports org-wide sweeps | `/license-compliance [--repo org/repo]` |
 | `linear-cli` | Manages Linear issues via CLI - view, start, create, update issues and PRs | `/linear` or when managing Linear issues |
 | `operational-readiness` | Production readiness checklist for services - validates observability, CI/CD, security, infrastructure | `/operational-readiness` |
-| `repo-ai-setup` | Set up AI agent docs (AGENTS.md), CLAUDE.md symlink, and auto-review workflow | `/repo-ai-setup` |
+| `repo-ai-setup` | Set up AI agent docs (AGENTS.md) and the CLAUDE.md symlink | `/repo-ai-setup` |
 | `security-audit-owasp-top-10` | Comprehensive security audit against OWASP Top 10 2025 framework | `/security-audit-owasp-top-10` |
 | `skill-writing` | Designs and writes high-quality Agent Skills with proper structure and metadata | Use when creating/improving Skills |
 | `terraform-plan-review` | Analyze Terraform plan output — resource counts, alignment check, risk assessment, recommendations | `/terraform-plan-review [plan-file]` |
@@ -262,21 +262,17 @@ Comprehensive operational readiness checklist for validating services before pro
 ```
 
 #### repo-ai-setup
-Sets up a repository with standardized AI agent documentation and automated PR review infrastructure following the WalletConnect checklist.
+Sets up a repository with standardized AI agent documentation following the WalletConnect checklist.
 
 **Features:**
 - Detects existing AGENTS.md / CLAUDE.md state and skips completed steps
 - Converts existing CLAUDE.md to agent-agnostic AGENTS.md
 - Runs Claude Code `/init` in a subagent for repos without any agent docs
 - Creates backward-compatible CLAUDE.md → AGENTS.md symlink
-- Sets up Claude auto-review GitHub Action workflow
-- Auto-detects default branch for workflow configuration
 
 **Example:**
 ```bash
 /repo-ai-setup                  # Full setup
-/repo-ai-setup just docs        # Only AGENTS.md + symlink
-/repo-ai-setup just workflow    # Only auto-review workflow
 ```
 
 #### security-audit-owasp-top-10
