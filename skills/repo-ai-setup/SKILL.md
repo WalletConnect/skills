@@ -1,22 +1,14 @@
 ---
 name: repo-ai-setup
 description: |
-  Sets up AI agent documentation and automated PR reviews. Creates AGENTS.md, CLAUDE.md symlink, and Claude auto-review GitHub Action.
+  Sets up AI agent documentation. Creates AGENTS.md and the CLAUDE.md symlink.
 
-  Triggers: "repo setup", "setup agents", "setup AI agents", "add AGENTS.md", "setup auto review", "setup repo"
+  Triggers: "repo setup", "setup agents", "setup AI agents", "add AGENTS.md", "setup repo"
 ---
 
 # Repo AI Setup
 
-Set up AI agent documentation and automated PR review infrastructure for a WalletConnect repository.
-
-**Arguments:** $ARGUMENTS
-
-## Argument Handling
-
-- `$ARGUMENTS` contains "just docs" or "skip workflow" → run Phases 0–2 only
-- `$ARGUMENTS` contains "just workflow" or "just auto-review" → run Phases 0 + 3 only
-- No arguments → all phases
+Set up AI agent documentation for a WalletConnect repository.
 
 ---
 
@@ -26,14 +18,6 @@ Detect the current repo state before doing anything:
 
 1. Check if `AGENTS.md` exists in repo root
 2. Check if `CLAUDE.md` exists — if so, determine: regular file or symlink? If symlink, where does it point?
-3. Check if `.github/workflows/claude-review.yml` or `.github/workflows/claude-auto-review.yml` exists
-4. Detect default branch:
-   ```bash
-   gh repo view --json defaultBranchRef -q .defaultBranchRef.name 2>/dev/null \
-     || git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@.*/@@' \
-     || echo "main"
-   ```
-5. Verify this is a git repo (`git rev-parse --git-dir`)
 
 **Report state summary to user.** Example:
 
@@ -41,9 +25,6 @@ Detect the current repo state before doing anything:
 Repository state:
   AGENTS.md:      missing
   CLAUDE.md:      exists (regular file)
-  Auto-review:    missing
-  Default branch: main
-  Git repo:       yes
 ```
 
 Skip any phases whose artifacts already exist.
@@ -105,31 +86,7 @@ Ensure `CLAUDE.md` is a symlink pointing to `AGENTS.md`:
 
 ---
 
-## Phase 3 — Setup Claude Auto-Review Workflow
-
-Set up the GitHub Action for automated Claude PR reviews.
-
-1. If `.github/workflows/claude-review.yml` already exists → skip
-2. Also check for `.github/workflows/claude-auto-review.yml` → if exists, skip (alternate naming)
-3. Create `.github/workflows/` directory if it doesn't exist:
-   ```bash
-   mkdir -p .github/workflows
-   ```
-4. Read the workflow template from [REFERENCE.md](./REFERENCE.md) (Section: Claude Auto-Review Workflow Template)
-5. Replace `{DEFAULT_BRANCH}` with the actual default branch detected in Phase 0
-6. Write the file to `.github/workflows/claude-review.yml`
-7. **Remind the user:** they need to add `ANTHROPIC_API_KEY` as a repository secret:
-   - Go to Settings → Secrets and variables → Actions → New repository secret
-   - Name: `ANTHROPIC_API_KEY`
-   - Value: their Anthropic API key
-8. **Ask the user** if they want to add a `project_context` input to the workflow for project-specific review guidance. If yes, ask them for the context string and add it to the workflow per the REFERENCE.md example.
-
-### Not a git repo?
-If Phase 0 detected this is not a git repo, skip Phase 3 entirely. Still create AGENTS.md + symlink.
-
----
-
-## Phase 4 — Summary
+## Phase 3 — Summary
 
 Report what was created, modified, and skipped:
 
@@ -137,11 +94,9 @@ Report what was created, modified, and skipped:
 Setup complete:
   ✓ Created AGENTS.md (from /init analysis)
   ✓ Created CLAUDE.md → AGENTS.md symlink
-  ✓ Created .github/workflows/claude-review.yml
-  ⚠ Remember to add ANTHROPIC_API_KEY repo secret
 
 Suggested commit message:
-  feat: add AI agent documentation and auto-review workflow
+  docs: add AI agent documentation
 ```
 
 **Do NOT auto-commit.** Let the user review and commit.
@@ -153,8 +108,5 @@ Suggested commit message:
 | Scenario | Handling |
 |----------|----------|
 | CLAUDE.md symlinks to non-AGENTS.md target | Warn user, ask before changing |
-| Not a git repo | Skip Phase 3, still create docs + symlink |
-| `gh` CLI not available | Fall back to git commands for branch detection |
 | `claude` CLI not available in subagent | Subagent does manual codebase analysis |
 | AGENTS.md + CLAUDE.md both exist as regular files | Warn about duplication, ask user which to keep |
-| `.github/workflows/` has a differently-named Claude review workflow | Check for both `claude-review.yml` and `claude-auto-review.yml` |
